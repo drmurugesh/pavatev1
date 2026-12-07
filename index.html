@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepliX</title>
+<style>
+  :root {
+    --ink:#1f2933; --muted:#64748b; --line:#d8dee6; --bg:#f6f8fb; --panel:#fff;
+    --high:#2f7d59; --mid:#d9902f; --low:#b23a48; --blue:#2f6fa7;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; }
+  .wrap { max-width:1180px; margin:0 auto; padding:18px; }
+  .tool { background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .topbar { display:flex; justify-content:flex-start; gap:10px; padding:12px 20px; border-bottom:1px solid var(--line); background:#fbfcfe; }
+  .navbutton { display:inline-block; border-radius:6px; background:var(--blue); color:#fff; text-decoration:none; font-weight:700; font-size:13px; padding:9px 13px; }
+  .head { padding:18px 20px 14px; border-bottom:1px solid var(--line); }
+  h1 { margin:0 0 6px; font-size:24px; line-height:1.2; letter-spacing:0; }
+  .sub { margin:0; color:var(--muted); font-size:14px; line-height:1.45; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:14px; padding:16px 20px; }
+  .full { grid-column:1 / -1; }
+  .card { border:1px solid var(--line); border-radius:7px; background:#fff; padding:14px; }
+  label { display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:6px; }
+  select,input,textarea { width:100%; border:1px solid #cbd5e1; border-radius:6px; background:#fff; color:var(--ink); font-size:14px; padding:8px 9px; }
+  textarea { min-height:130px; resize:vertical; font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; line-height:1.35; }
+  .row { display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px; }
+  .context-grid { display:grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap:10px; margin-top:12px; }
+  .actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+  button { border:0; border-radius:6px; background:var(--blue); color:#fff; min-height:38px; padding:8px 13px; font-weight:700; cursor:pointer; }
+  button.secondary { background:#e2e8f0; color:#1f2933; }
+  button.danger { background:#f1d7dc; color:#8a2432; }
+  .group-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  .group-head label { margin:0; }
+  .remove-group { width:auto; min-height:32px; padding:6px 9px; font-size:12px; }
+  .result { padding:0 20px 20px; display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
+  .span { grid-column:1 / -1; }
+  .metric { display:grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap:10px; }
+  .kpi { border:1px solid var(--line); border-radius:7px; padding:10px; background:#fbfcfe; min-height:72px; }
+  .kpi b { display:block; font-size:20px; line-height:1.1; margin-bottom:5px; }
+  .kpi span { color:var(--muted); font-size:12px; line-height:1.25; }
+  .badge { display:inline-block; border-radius:999px; padding:4px 8px; font-size:12px; font-weight:700; color:#fff; }
+  .high { background:var(--high); } .mid { background:var(--mid); } .low { background:var(--low); } .neutral { background:#64748b; }
+  .note { color:var(--muted); font-size:13px; line-height:1.45; }
+  #chart { width:100%; min-height:360px; border:1px solid var(--line); border-radius:7px; background:#fff; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th,td { border-bottom:1px solid #edf1f5; padding:8px; text-align:left; vertical-align:top; }
+  th { background:#f8fafc; }
+  .warn { color:var(--low); font-weight:700; }
+  @media(max-width:860px){ .grid,.result{grid-template-columns:1fr}.row,.metric,.context-grid{grid-template-columns:1fr 1fr}.full,.span{grid-column:auto} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="tool">
+  <div class="topbar">
+    <a class="navbutton" href="dashboard.html">Back to Dashboard</a>
+  <a class="navbutton" href="help.html">Help / Manual</a>
+    <a class="navbutton" href="reference-explorer.html">Reference Explorer</a>
+  </div>
+  <div class="head">
+    <h1>RepliX</h1>
+    <p class="sub">Paste numeric replicate values for each group, one replicate per line. RepliX automatically matches each submitted replicate count to the corresponding RepliX reference and estimates whether typed groups differ.</p>
+  </div>
+  <div class="grid">
+    <div class="card full">
+      <div class="row">
+        <div>
+          <label for="inferredStep">Matched Replicate Count</label>
+          <input id="inferredStep" value="Enter values" readonly>
+        </div>
+        <div>
+          <label for="range">RepliX Reference Range</label>
+          <select id="range">
+            <option value="iqr">Expected range: RepliX reference IQR</option>
+            <option value="p0595">Broad range: RepliX reference p05-p95</option>
+            <option value="threshold">Fixed thresholds: 0.80 / 0.90</option>
+          </select>
+        </div>
+        <div>
+          <label for="method">Significance Method</label>
+          <select id="method">
+            <option value="fisher">Welch test on Fisher-z transformed r</option>
+            <option value="raw">Welch test on raw r values</option>
+          </select>
+        </div>
+      </div>
+      <div class="context-grid">
+        <div>
+          <label for="speciesRef">Species Reference</label>
+          <select id="speciesRef"></select>
+        </div>
+        <div>
+          <label for="tissueRef">Tissue Reference</label>
+          <select id="tissueRef"></select>
+        </div>
+        <div>
+          <label for="cellRef">Cell-Line Reference</label>
+          <select id="cellRef"></select>
+        </div>
+        <div>
+          <label for="diseaseRef">Disease Reference</label>
+          <select id="diseaseRef"></select>
+        </div>
+      </div>
+    </div>
+    <div id="groups" class="full grid" style="padding:0"></div>
+    <div class="card full">
+      <div class="actions">
+        <button id="run">Compare Values</button>
+        <button id="addGroup" class="secondary">Add Group</button>
+        <button id="demo" class="secondary">Load Example</button>
+        <button id="clear" class="secondary">Clear</button>
+        <span class="note">Enter one numeric replicate value per line. Extra spaces are ignored.</span>
+      </div>
+    </div>
+  </div>
+  <div class="result">
+    <div class="card span">
+      <div class="metric">
+        <div class="kpi"><b id="benchMean">-</b><span>RepliX reference mean</span></div>
+        <div class="kpi"><b id="benchRange">-</b><span>Matched reference range</span></div>
+        <div class="kpi"><b id="benchN">-</b><span>Reference comparisons</span></div>
+        <div class="kpi"><b id="benchGds">-</b><span>GDS-stage total</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 style="margin:0 0 10px;font-size:17px">Interpretation</h2>
+      <div id="summary" class="note">Enter values and click Compare Values.</div>
+    </div>
+    <div class="card">
+      <h2 style="margin:0 0 10px;font-size:17px">User Group Significance</h2>
+      <div id="sig" class="note">A second group is needed for between-group testing.</div>
+    </div>
+    <div class="card span">
+      <h2 style="margin:0 0 10px;font-size:17px">Matched Count Comparison</h2>
+      <div id="match" class="note">Enter values to compare against the matching replicate count.</div>
+    </div>
+    <div class="card span">
+      <svg id="chart" role="img"></svg>
+    </div>
+    <div class="card span">
+      <table id="table"></table>
+      <p class="note">The p-values are exploratory screening values. Unequal group sizes are allowed. Fisher-z testing is used only when all submitted values are valid correlations between -1 and 1; otherwise Welch testing uses raw values.</p>
+    </div>
+  </div>
+</section>
+</div>
+<script src="assets/index-bench-000.js"></script>
+<script src="assets/index-step_data-000.js"></script>
+<script src="assets/index-step_data-001.js"></script>
+<script src="assets/index-palette-000.js"></script>
+<script src="assets/index-ref_selects-000.js"></script>
+<script src="assets/index-app.js"></script>
+</body>
+</html>

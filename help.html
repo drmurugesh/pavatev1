@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replix Help Manual</title>
+<style>
+  :root {
+    --ink:#1f2933; --muted:#64748b; --line:#d8dee6; --bg:#f6f8fb; --panel:#fff;
+    --blue:#2f6fa7; --high:#2f7d59;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; }
+  .wrap { max-width:1120px; margin:0 auto; padding:18px; }
+  .page { background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .topbar { display:flex; gap:10px; flex-wrap:wrap; padding:12px 20px; border-bottom:1px solid var(--line); background:#fbfcfe; }
+  .navbutton { display:inline-block; border-radius:6px; background:var(--blue); color:#fff; text-decoration:none; font-weight:700; font-size:13px; padding:9px 13px; }
+  .head { padding:18px 20px 14px; border-bottom:1px solid var(--line); }
+  h1 { margin:0 0 6px; font-size:24px; line-height:1.2; letter-spacing:0; }
+  h2 { margin:0 0 8px; font-size:18px; line-height:1.25; }
+  h3 { margin:0 0 8px; font-size:15px; line-height:1.25; }
+  p { margin:0 0 9px; color:var(--muted); font-size:13px; line-height:1.5; }
+  .sub { margin:0; color:var(--muted); font-size:14px; line-height:1.45; }
+  .grid { display:grid; grid-template-columns:1.15fr .85fr; gap:14px; padding:16px 20px 20px; }
+  .card { border:1px solid var(--line); border-radius:7px; background:#fff; padding:14px; }
+  .full { grid-column:1 / -1; }
+  .flow { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:12px; }
+  .flow-step { border:1px solid #e2e8f0; border-radius:6px; background:#fbfcfe; padding:10px; min-height:88px; }
+  .flow-step b { display:block; font-size:13px; margin-bottom:5px; }
+  .formula { display:block; border:1px solid #e2e8f0; border-radius:6px; background:#f8fafc; color:#334155; font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:12px; line-height:1.45; padding:8px 10px; margin:8px 0 10px; }
+  .barrow { display:grid; grid-template-columns:34px 1fr 44px; gap:8px; align-items:center; margin:7px 0; font-size:12px; }
+  .bartrack { height:9px; border-radius:999px; background:#e2e8f0; overflow:hidden; }
+  .bartrack i { display:block; height:100%; background:var(--blue); }
+  .pill-list { display:flex; flex-wrap:wrap; gap:7px; margin-top:8px; }
+  .pill { border:1px solid #cbd5e1; border-radius:999px; padding:5px 8px; background:#fbfcfe; color:#334155; font-size:12px; font-weight:700; }
+  .callout { border-left:4px solid var(--high); background:#f7fbf8; padding:10px 12px; border-radius:6px; }
+  @media(max-width:860px){ .grid,.flow{grid-template-columns:1fr}.full{grid-column:auto} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="page">
+    <div class="topbar">
+      <a class="navbutton" href="dashboard.html">Back to Dashboard</a>
+      <a class="navbutton" href="index.html">Open Replicate Tool</a>
+    </div>
+    <div class="head">
+      <h1>Replix Help Manual</h1>
+      <p class="sub">Plain-language guide to the Replix convergence concept, the two-box recommendation idea, and the validation frame behind the tool.</p>
+    </div>
+    <div class="grid">
+      <div class="card full">
+        <h2>Replix Convergence Engine</h2>
+        <p>The next analytical core of Replix is replicate subsampling and convergence analysis. Instead of asking only whether adjacent replicates correlate, Replix asks how many biological replicates are needed before the estimated result stabilizes.</p>
+        <p>For a GEO group with 10 genuine biological replicates, the all-sample estimate is treated as a higher-information reference, not absolute ground truth. Replix then repeatedly asks: if the original researcher had stopped at n=2, n=3, n=4, or n=5, how close would the conclusion have been to the full-data result?</p>
+        <div class="flow" aria-label="Subsampling workflow">
+          <div class="flow-step"><b>1. Full Reference</b><p>Use all available replicates, such as R1-R10, as the full-data estimate.</p></div>
+          <div class="flow-step"><b>2. Subsample</b><p>Analyze all combinations when feasible: 10 choose 3 = 120; 10 choose 4 = 210; 10 choose 5 = 252.</p></div>
+          <div class="flow-step"><b>3. Compare</b><p>Measure every subset against the full-data estimate for mean, variance, effect size, and direction.</p></div>
+          <div class="flow-step"><b>4. Predict</b><p>Build an empirical atlas showing when similar experiments usually plateau.</p></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Example Convergence Curve</h3>
+        <p>Replicate adequacy can be defined as the first n where most subsamples reproduce the full-data result within a validated tolerance.</p>
+        <div class="barrow"><b>n=2</b><span class="bartrack"><i style="width:61%"></i></span><span>61%</span></div>
+        <div class="barrow"><b>n=3</b><span class="bartrack"><i style="width:74%"></i></span><span>74%</span></div>
+        <div class="barrow"><b>n=4</b><span class="bartrack"><i style="width:86%"></i></span><span>86%</span></div>
+        <div class="barrow"><b>n=5</b><span class="bartrack"><i style="width:93%"></i></span><span>93%</span></div>
+        <div class="barrow"><b>n=6</b><span class="bartrack"><i style="width:96%"></i></span><span>96%</span></div>
+        <div class="barrow"><b>n=7</b><span class="bartrack"><i style="width:97%"></i></span><span>97%</span></div>
+        <div class="barrow"><b>n=8</b><span class="bartrack"><i style="width:98%"></i></span><span>98%</span></div>
+        <p><b>Illustrative convergence point:</b> n=6, if the validated criterion is >=95% subset agreement.</p>
+      </div>
+      <div class="card">
+        <h3>What Replix Measures</h3>
+        <span class="formula">Relative error = abs(mu_n - mu_full) / abs(mu_full)</span>
+        <span class="formula">Effect convergence = abs(Delta_n - Delta_full)</span>
+        <p>For one group, Replix can estimate mean convergence and variance convergence. For two groups, it can also test effect-size convergence, directional stability, statistical-conclusion stability, and outlier sensitivity.</p>
+        <div class="pill-list">
+          <span class="pill">Mean</span>
+          <span class="pill">SD / variance</span>
+          <span class="pill">log2FC</span>
+          <span class="pill">Cohen's d</span>
+          <span class="pill">Direction</span>
+          <span class="pill">Outlier influence</span>
+        </div>
+      </div>
+      <div class="card full">
+        <h3>How The Two Boxes Become A Recommendation</h3>
+        <p>When a user enters Group 1 and Group 2 replicate values, Replix calculates CV, SD, effect magnitude, dispersion, and outlier influence. It then finds the closest region of the empirical convergence atlas.</p>
+        <p>Example output: current n=4, predicted robustness=82%; adding one replicate gives substantial expected benefit; adding two replicates predicts about 96% convergence; beyond n=6, marginal benefit is limited.</p>
+        <div class="callout">
+          <p>This reframes the tool from "your CV is 12%" to "experiments behaving statistically like yours generally stabilize around six biological replicates."</p>
+        </div>
+      </div>
+      <div class="card full">
+        <h3>Validation Frame For Reviewers</h3>
+        <p>Replix should describe this as subsample-to-full-data convergence rather than ground-truth accuracy. A stronger validation layer can use experiments with n=15, n=20, or n=30+ by fitting convergence predictions from n<=10, then revealing held-out replicates n=11-20 to test whether predicted stability actually holds.</p>
+        <p>Across thousands of GEO experiments, the framework can then be stratified by species, tissue, disease context, cell line, platform, and biological heterogeneity. This turns Pearson replicate-transition analysis into one component of a larger subsampling, convergence, prediction, and held-out validation engine.</p>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+[
+  {
+    "page": "index.html",
+    "original_source": "replicate_user_input_comparator_wix_embed.html",
+    "source_sha256": "109cb7ff9b19cf69ef4b02d776d051ae5c09aceb822169735b01ad40c95913c2"
+  },
+  {
+    "page": "dashboard.html",
+    "original_source": "experiment_planning_repository_matcher_wix_embed.html",
+    "source_sha256": "cfc2daf1bff949e6b2d9b689857b0f58243cbfc8a56f505d8eab842c63a37b2f"
+  },
+  {
+    "page": "help.html",
+    "original_source": "replix_help_manual_wix_embed.html",
+    "source_sha256": "d5d81fb1999e8a462d48725a5b526a7d7cefb0a487b9c9446ee49bfd3f307dfe"
+  },
+  {
+    "page": "platforms.html",
+    "original_source": "gpl_platform_information_wix_embed.html",
+    "source_sha256": "25eb7404d9796fbc8e243a7a9b2b6825a1f7b494abc8e84e5bf2ce22c173b19a"
+  },
+  {
+    "page": "reference-explorer.html",
+    "original_source": "replicate_stability_explorer_wix_embed.html",
+    "source_sha256": "566b79e053e0ccc71598eadc900b50083f863575a16ef571822b7472ac9853ff"
+  }
+]

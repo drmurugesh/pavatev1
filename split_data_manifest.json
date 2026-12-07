@@ -1,0 +1,80 @@
+[
+  {
+    "page": "index.html",
+    "array": "BENCH",
+    "rows": 182,
+    "parts": 1
+  },
+  {
+    "page": "index.html",
+    "array": "STEP_DATA",
+    "rows": 5790,
+    "parts": 2
+  },
+  {
+    "page": "index.html",
+    "array": "PALETTE",
+    "rows": 8,
+    "parts": 1
+  },
+  {
+    "page": "index.html",
+    "array": "REF_SELECTS",
+    "rows": 4,
+    "parts": 1
+  },
+  {
+    "page": "reference-explorer.html",
+    "array": "STEP_DATA",
+    "rows": 5790,
+    "parts": 2
+  },
+  {
+    "page": "reference-explorer.html",
+    "array": "OVERALL_DATA",
+    "rows": 130,
+    "parts": 1
+  },
+  {
+    "page": "platforms.html",
+    "array": "DATA",
+    "rows": 439,
+    "parts": 1
+  },
+  {
+    "page": "platforms.html",
+    "array": "DETAIL",
+    "rows": 82641,
+    "parts": 31
+  },
+  {
+    "page": "dashboard.html",
+    "array": "GDS",
+    "rows": 22578,
+    "parts": 10
+  },
+  {
+    "page": "dashboard.html",
+    "array": "GPL",
+    "rows": 408,
+    "parts": 1
+  },
+  {
+    "page": "dashboard.html",
+    "array": "GSM",
+    "rows": 80468,
+    "parts": 17
+  },
+  {
+    "page": "dashboard.html",
+    "array": "ENTITY",
+    "rows": 130,
+    "parts": 1
+  },
+  {
+    "page": "dashboard.html",
+    "array": "STAGE",
+    "rows": 182,
+    "parts": 1
+  }
+]
