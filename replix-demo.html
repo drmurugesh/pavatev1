@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepliX | Replicate Explorer</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#192c38;background:#edf2f3}
+*{box-sizing:border-box}
+body{margin:0}
+header{background:#102a35;color:white;padding:50px max(24px,calc((100% - 1030px)/2)) 52px}
+header span{color:#9ce0d0;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.78rem}
+h1{font-size:clamp(2rem,6vw,3.4rem);margin:.25em 0;line-height:1.05}
+header p{color:#cde0e4;margin-bottom:0}
+main{max-width:1078px;padding:24px;margin:auto}
+.panel{background:white;border:1px solid #d4e0e2;border-radius:14px;padding:22px}
+.controls,.stats,.results{display:grid;gap:16px;margin-bottom:16px}
+.controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.results{grid-template-columns:1.3fr 1fr}
+label,strong{display:block}
+select,button{font:inherit}
+select{width:100%;margin-top:8px;padding:10px;border:1px solid #a7bdc1;border-radius:7px;background:white;color:inherit}
+strong{font-size:1.55rem;margin-top:6px;font-variant-numeric:tabular-nums}
+h2{margin:0 0 8px;font-size:1.2rem}
+p{line-height:1.5}
+.small{color:#526974;font-size:.89rem}
+.scroll{overflow:auto}
+table{border-spacing:4px;width:100%;text-align:center;font-variant-numeric:tabular-nums}
+th{font-size:.79rem;padding:4px}
+.cell{border:0;border-radius:5px;width:100%;min-width:49px;padding:9px 4px;cursor:pointer}
+.cell:focus-visible,.cell[aria-pressed=true]{outline:2px solid #132b38;outline-offset:1px}
+.pairs{border-collapse:collapse;text-align:left}
+.pairs th,.pairs td{padding:9px;border-bottom:1px solid #e1e9eb}
+.legend{display:flex;align-items:center;gap:8px;margin-top:12px}
+.legend i{width:115px;height:9px;border-radius:9px;background:linear-gradient(90deg,#e8f4ee,#175c60)}
+.download{margin-top:15px;padding:9px 13px;border:0;border-radius:7px;background:#175c60;color:white;cursor:pointer;font-weight:650}
+@media(max-width:730px){.results{grid-template-columns:1fr}}
+@media(max-width:480px){main{padding:12px}.controls{grid-template-columns:1fr}.panel{padding:13px}.stats .small{font-size:.75rem}.stats strong{font-size:1.2rem}}
+</style>
+</head>
+<body>
+<header>
+  <span>RepliX · Synthetic demo</span>
+  <h1>Replicate similarity explorer</h1>
+  <p>Compare expression profiles across replicates within a dataset and group.</p>
+</header>
+<main>
+  <section class="controls panel" aria-label="Dataset filters">
+    <label>Example dataset<select id="dataset"></select></label>
+    <label>Replicate group<select id="group"></select></label>
+  </section>
+  <section class="stats" aria-label="Summary statistics" aria-live="polite">
+    <div class="panel"><span class="small">Replicates</span><strong id="count"></strong></div>
+    <div class="panel"><span class="small">Unique pairs</span><strong id="pairCount"></strong></div>
+    <div class="panel"><span class="small">Mean Pearson r</span><strong id="mean"></strong></div>
+  </section>
+  <div class="results">
+    <section class="panel">
+      <h2>Correlation heatmap</h2>
+      <p class="small">Select a cell to inspect a replicate pair.</p>
+      <div class="scroll"><table id="heatmap" aria-label="Pearson correlation matrix"></table></div>
+      <div class="legend small"><span>0.70</span><i></i><span>1.00</span></div>
+      <p id="selection" aria-live="polite"></p>
+    </section>
+    <section class="panel">
+      <h2>Pairwise results</h2>
+      <p class="small">Each unique pair appears once, sorted by Pearson r.</p>
+      <table class="pairs"><thead><tr><th scope="col">Replicate pair</th><th scope="col">Pearson r</th></tr></thead><tbody id="pairs"></tbody></table>
+      <button class="download" id="download" type="button">Download CSV</button>
+    </section>
+  </div>
+  <p class="small">All dataset names and correlation values are synthetic examples for this interface demo.</p>
+</main>
+<script>
+const datasets = {
+  'Demo A · Lung tissue': {
+    'Group 1 · Reference': [[1,.97,.95,.93],[.97,1,.96,.92],[.95,.96,1,.94],[.93,.92,.94,1]],
+    'Group 2 · Comparison': [[1,.94,.85,.88],[.94,1,.84,.89],[.85,.84,1,.9],[.88,.89,.9,1]]
+  },
+  'Demo B · Cell culture': {
+    'Group 1 · Reference': [[1,.99,.96],[.99,1,.97],[.96,.97,1]],
+    'Group 2 · Comparison': [[1,.9,.76],[.9,1,.8],[.76,.8,1]]
+  }
+};
+
+const byId = id => document.getElementById(id);
+const dataset = byId('dataset');
+const group = byId('group');
+const heatmap = byId('heatmap');
+let pairs = [];
+
+function populate(select, labels) {
+  select.replaceChildren(...labels.map(label => new Option(label, label)));
+}
+
+function render() {
+  const matrix = datasets[dataset.value][group.value];
+  const names = matrix.map((_, index) => 'R' + (index + 1));
+  pairs = [];
+  heatmap.innerHTML = '<thead><tr><td></td>' +
+    names.map(name => '<th scope="col">' + name + '</th>').join('') + '</tr></thead><tbody>' +
+    matrix.map((row, i) => '<tr><th scope="row">' + names[i] + '</th>' + row.map((value, j) => {
+      if (i < j) pairs.push([names[i], names[j], value]);
+      const intensity = (value - .7) / .3;
+      const color = [232,244,238].map((channel, k) =>
+        Math.round(channel + ([23,92,96][k] - channel) * intensity));
+      const label = names[i] + ' × ' + names[j] + ' · Pearson r = ' + value.toFixed(2);
+      return '<td><button class="cell" type="button" aria-pressed="false" aria-label="' + label +
+        '" style="background:rgb(' + color.join(',') + ');color:' + (intensity > .62 ? 'white' : '#102a35') +
+        '">' + value.toFixed(2) + '</button></td>';
+    }).join('') + '</tr>').join('') + '</tbody>';
+  pairs.sort((a,b) => b[2] - a[2]);
+  byId('count').textContent = names.length;
+  byId('pairCount').textContent = pairs.length;
+  byId('mean').textContent = (pairs.reduce((sum, pair) => sum + pair[2], 0) / pairs.length).toFixed(3);
+  byId('pairs').innerHTML = pairs.map(([first, second, value]) =>
+    '<tr><td>' + first + ' × ' + second + '</td><td>' + value.toFixed(2) + '</td></tr>').join('');
+  byId('selection').textContent = 'Select a replicate pair.';
+}
+
+function updateDataset() {
+  populate(group, Object.keys(datasets[dataset.value]));
+  render();
+}
+
+dataset.addEventListener('change', updateDataset);
+group.addEventListener('change', render);
+heatmap.addEventListener('click', event => {
+  const cell = event.target.closest('.cell');
+  if (!cell) return;
+  heatmap.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+  cell.setAttribute('aria-pressed', 'true');
+  byId('selection').textContent = cell.getAttribute('aria-label');
+});
+byId('download').addEventListener('click', () => {
+  const rows = pairs.map(([first, second, value]) => [dataset.value, group.value, first, second, value].join(','));
+  const csv = ['dataset,group,replicate_1,replicate_2,pearson_r', ...rows].join('\n');
+  const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'replix-demo-correlations.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+populate(dataset, Object.keys(datasets));
+updateDataset();
+</script>
+</body>
+</html>
